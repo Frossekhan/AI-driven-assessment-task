@@ -1,0 +1,21 @@
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+INFO:     127.0.0.1:64204 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64204 - "GET /ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64261 - "POST /api/resumes/upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64340 - "GET /api/resumes/upload HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:64340 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54768 - "GET /ui HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54768 - "GET /ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54768 - "GET /ui/main.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54768 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56901 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56901 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57743 - "POST /api/resumes/upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57743 - "POST /api/interview/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54931 - "POST /api/technical/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49670 - "GET /api/assessment/8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49180 - "GET /ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49180 - "GET /ui/main.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63747 - "GET /ui/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63747 - "GET /ui/main.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63747 - "GET /favicon.ico HTTP/1.1" 404 Not Found
