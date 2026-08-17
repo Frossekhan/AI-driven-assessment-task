@@ -3,86 +3,105 @@
   <head>
     <meta charset="utf-8" />
     <title>AI Resume Assessment — UI</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <style>
-      body{font-family:Arial,Helvetica,sans-serif;max-width:900px;margin:2rem auto;padding:1rem;color:#222}
-      h1{margin-bottom:.25rem}
-      h2{margin-bottom:.25rem;border-bottom:1px solid #ddd;padding-bottom:.25rem}
-      section{margin-bottom:1.75rem;padding:1rem;border:1px solid #e5e5e5;border-radius:6px;background:#fafafa}
-      input,textarea,button{padding:.5rem;margin:.25rem 0;font-size:1rem}
-      input[type="text"],input[type="number"],textarea{width:100%;box-sizing:border-box}
-      textarea{min-height:80px;resize:vertical}
-      button{cursor:pointer;background:#2563eb;color:#fff;border:none;border-radius:4px;padding:.5rem 1rem}
-      button:hover{background:#1d4ed8}
-      button:disabled{background:#999;cursor:not-allowed}
-      label{font-weight:bold;display:block;margin-top:.5rem}
-      .result{white-space:pre-wrap;background:#fff;padding:.75rem;border:1px solid #eee;margin-top:.5rem;border-radius:4px;min-height:1.5rem}
-      .hint{color:#666;font-size:.85rem;margin:.25rem 0}
-      #output{white-space:pre-wrap;background:#f7f7f7;padding:1rem;border:1px solid #eee;max-height:300px;overflow:auto}
+      :root{--bg:#0f172a;--card:#0b1220;--accent:#4f46e5;--muted:#94a3b8;--surface:#0b1220}
+      html,body{height:100%;margin:0}
+      body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#071028 0%,#071437 100%);color:#e6eef8;display:flex;align-items:flex-start;justify-content:center;padding:32px}
+      .shell{width:100%;max-width:1100px}
+      header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+      header h1{font-size:20px;margin:0}
+      .grid{display:grid;grid-template-columns:1fr 360px;gap:18px}
+      .card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);padding:16px;border-radius:10px}
+      h2{margin:0 0 8px 0;color:#d9e9ff;font-size:14px}
+      label{font-size:13px;color:var(--muted);display:block;margin-top:8px}
+      input,textarea,button,select{font-size:14px;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit;width:100%;box-sizing:border-box}
+      textarea{min-height:100px}
+      .row{display:flex;gap:8px}
+      button.primary{background:linear-gradient(90deg,var(--accent),#2563eb);color:white;border:none;padding:10px 14px}
+      button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04)}
+      button:disabled{opacity:.45;cursor:not-allowed}
+      .result{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);max-height:320px;overflow:auto;font-family:SFMono-Regular,Menlo,monospace;font-size:13px}
+      .muted{color:var(--muted);font-size:13px}
+      .progress{height:8px;background:rgba(255,255,255,0.04);border-radius:999px;overflow:hidden;margin-top:8px}
+      .progress > i{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#6366f1);width:0%}
+      .panel-title{font-weight:600;margin-bottom:8px}
+      .candidate-card{padding:10px;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));}
     </style>
   </head>
   <body>
-    <h1>AI Resume Assessment</h1>
-    <p>Simple UI to call the API — upload a resume, run the interview &amp; technical steps, view the final assessment, or rank candidates.</p>
+    <div class="shell">
+      <header>
+        <h1>AI Resume Assessment</h1>
+        <div class="muted">Upload a resume, run interview & technical flows, view assessment and ranking</div>
+      </header>
 
-    <section>
-      <h2>Health</h2>
-      <button id="healthBtn">Check Health</button>
-      <div id="healthResult" class="result"></div>
-    </section>
+      <div class="grid">
+        <div>
+          <div class="card">
+            <h2>1. Upload Resume</h2>
+            <label class="muted">PDF file</label>
+            <input id="fileInput" type="file" accept="application/pdf" />
+            <div class="row" style="margin-top:10px">
+              <button id="uploadBtn" class="primary">Upload & Parse</button>
+              <button id="healthBtn" class="ghost">Check Health</button>
+            </div>
+            <div class="progress" id="uploadProgress" style="display:none"><i></i></div>
+            <div id="uploadResult" class="result" style="margin-top:10px">No uploads yet</div>
+          </div>
 
-    <section>
-      <h2>Candidate</h2>
-      <p class="hint">This ID is used by the Interview, Technical and Assessment sections below. It is filled in automatically after you upload a resume, or you can type one in manually.</p>
-      <label for="candidateId">Candidate ID</label>
-      <input id="candidateId" type="number" placeholder="e.g. 1" />
-    </section>
+          <div class="card" style="margin-top:14px">
+            <h2>2. Interview</h2>
+            <div class="row"><button id="startInterviewBtn" class="primary" disabled>Start Interview</button><button id="historyBtn" class="ghost" disabled>View History</button></div>
+            <div id="questionResult" class="result" style="margin-top:10px">No question loaded</div>
+            <label for="answerInput" class="muted">Your Answer</label>
+            <textarea id="answerInput" placeholder="Type your answer to the current question..."></textarea>
+            <div class="row" style="margin-top:8px"><button id="submitAnswerBtn" class="primary" disabled>Submit Answer</button></div>
+            <div id="answerResult" class="result" style="margin-top:10px"></div>
+          </div>
 
-    <section>
-      <h2>1. Upload Resume (PDF)</h2>
-      <input id="fileInput" type="file" accept="application/pdf" />
-      <button id="uploadBtn">Upload</button>
-      <div id="uploadResult" class="result"></div>
-    </section>
+          <div class="card" style="margin-top:14px">
+            <h2>3. Technical Assessment</h2>
+            <div class="row"><button id="startTechBtn" class="primary" disabled>Start Technical Problem</button></div>
+            <div id="problemResult" class="result" style="margin-top:10px">No problem loaded</div>
+            <label for="solutionInput" class="muted">Your Solution</label>
+            <textarea id="solutionInput" placeholder="Type your solution..."></textarea>
+            <div class="row" style="margin-top:8px"><button id="submitSolutionBtn" class="primary" disabled>Submit Solution</button></div>
+            <div id="solutionResult" class="result" style="margin-top:10px"></div>
+          </div>
 
-    <section>
-      <h2>2. Interview</h2>
-      <button id="startInterviewBtn">Start Interview</button>
-      <button id="historyBtn">View History</button>
-      <div id="questionResult" class="result"></div>
-      <label for="answerInput">Your Answer</label>
-      <textarea id="answerInput" placeholder="Type your answer to the current question..."></textarea>
-      <button id="submitAnswerBtn">Submit Answer</button>
-      <div id="answerResult" class="result"></div>
-    </section>
+          <div class="card" style="margin-top:14px">
+            <h2>4. Final Assessment</h2>
+            <div class="row"><button id="assessmentBtn" class="primary" disabled>Get Final Assessment</button></div>
+            <div id="assessmentResult" class="result" style="margin-top:10px"></div>
+          </div>
+        </div>
 
-    <section>
-      <h2>3. Technical Assessment</h2>
-      <button id="startTechBtn">Start Technical Problem</button>
-      <div id="problemResult" class="result"></div>
-      <label for="solutionInput">Your Solution</label>
-      <textarea id="solutionInput" placeholder="Type your solution..."></textarea>
-      <button id="submitSolutionBtn">Submit Solution</button>
-      <div id="solutionResult" class="result"></div>
-    </section>
+        <aside>
+          <div class="card">
+            <h2>Candidate</h2>
+            <div class="candidate-card">
+              <label class="muted">Candidate ID</label>
+              <input id="candidateId" type="number" placeholder="e.g. 1" />
+              <div id="candidateInfo" class="muted" style="margin-top:8px">No candidate</div>
+            </div>
+          </div>
 
-    <section>
-      <h2>4. Final Assessment</h2>
-      <button id="assessmentBtn">Get Final Assessment</button>
-      <div id="assessmentResult" class="result"></div>
-    </section>
+          <div class="card" style="margin-top:14px">
+            <h2>5. Rank Candidates</h2>
+            <label class="muted">Job Description</label>
+            <textarea id="jobDescInput" placeholder="Paste a job description to rank candidates by resume similarity..."></textarea>
+            <div class="row" style="margin-top:8px"><button id="rankBtn" class="primary">Rank Candidates</button></div>
+            <div id="rankResult" class="result" style="margin-top:10px"></div>
+          </div>
 
-    <section>
-      <h2>5. Rank Candidates</h2>
-      <label for="jobDescInput">Job Description</label>
-      <textarea id="jobDescInput" placeholder="Paste a job description to rank candidates by resume similarity..."></textarea>
-      <button id="rankBtn">Rank Candidates</button>
-      <div id="rankResult" class="result"></div>
-    </section>
-
-    <section>
-      <h2>Raw Output</h2>
-      <div id="output"></div>
-    </section>
+          <div class="card" style="margin-top:14px">
+            <h2 class="panel-title">Raw Output</h2>
+            <div id="output" class="result">--</div>
+          </div>
+        </aside>
+      </div>
+    </div>
 
     <script src="./main.js"></script>
   </body>

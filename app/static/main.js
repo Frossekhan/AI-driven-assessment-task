@@ -16,31 +16,58 @@ document.getElementById('healthBtn').addEventListener('click', async () => {
   setOutput(data);
 });
 
-// ---- Upload Resume ----
-document.getElementById('uploadBtn').addEventListener('click', async () => {
+function setControlsEnabled(enabled) {
+  ['startInterviewBtn','historyBtn','submitAnswerBtn','startTechBtn','submitSolutionBtn','assessmentBtn'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.disabled = !enabled;
+  });
+}
+
+// ---- Upload Resume (with progress) ----
+document.getElementById('uploadBtn').addEventListener('click', () => {
   const input = document.getElementById('fileInput');
-  if (!input.files.length) {
-    alert('Choose a PDF file first');
-    return;
-  }
+  if (!input.files.length) return alert('Choose a PDF file first');
   const file = input.files[0];
-  const fd = new FormData();
-  fd.append('file', file, file.name);
+  const fd = new FormData(); fd.append('file', file, file.name);
+  const progress = document.getElementById('uploadProgress');
+  const bar = progress.querySelector('i');
+  progress.style.display = 'block'; bar.style.width = '0%';
   document.getElementById('uploadResult').textContent = 'Uploading...';
-  try {
-    const res = await fetch('/api/resumes/upload', { method: 'POST', body: fd });
-    const data = await res.json();
-    document.getElementById('uploadResult').textContent = res.ok
-      ? 'Uploaded: ' + JSON.stringify(data)
-      : 'Error: ' + JSON.stringify(data);
-    if (res.ok && data.candidate_id) {
-      document.getElementById('candidateId').value = data.candidate_id;
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/resumes/upload');
+  xhr.upload.onprogress = (e) => {
+    if (e.lengthComputable) {
+      const pct = Math.round((e.loaded / e.total) * 100);
+      bar.style.width = pct + '%';
     }
-    setOutput(data);
-  } catch (e) {
-    document.getElementById('uploadResult').textContent = 'Upload failed';
-    setOutput(e.toString());
-  }
+  };
+  xhr.onload = () => {
+    progress.style.display = 'none';
+    try {
+      const data = JSON.parse(xhr.responseText);
+      if (xhr.status >= 200 && xhr.status < 300) {
+        document.getElementById('uploadResult').textContent = 'Parsed: ' + (data.text_length ? `chars=${data.text_length}` : 'ok');
+        if (data.candidate_id) {
+          document.getElementById('candidateId').value = data.candidate_id;
+          document.getElementById('candidateInfo').textContent = `Candidate ID: ${data.candidate_id}`;
+          setControlsEnabled(true);
+        }
+        // show structured info if present
+        if (data.structured) {
+          document.getElementById('uploadResult').innerHTML = '<strong>Parsed resume</strong>\n<pre>' + JSON.stringify(data.structured, null, 2) + '</pre>';
+        }
+        setOutput(data);
+      } else {
+        document.getElementById('uploadResult').textContent = 'Error: ' + JSON.stringify(data);
+        setOutput(data);
+      }
+    } catch (err) {
+      document.getElementById('uploadResult').textContent = 'Upload failed';
+      setOutput(xhr.responseText || err.toString());
+    }
+  };
+  xhr.onerror = () => { progress.style.display='none'; document.getElementById('uploadResult').textContent = 'Upload error'; };
+  xhr.send(fd);
 });
 
 // ---- Interview: Start ----
@@ -62,7 +89,8 @@ document.getElementById('startInterviewBtn').addEventListener('click', async () 
     const data = await res.json();
     if (res.ok) {
       currentQuestionId = data.question_id;
-      document.getElementById('questionResult').textContent = 'Q: ' + data.question;
+      document.getElementById('questionResult').innerHTML = '<strong>Q:</strong> ' + data.question;
+      document.getElementById('submitAnswerBtn').disabled = false;
     } else {
       document.getElementById('questionResult').textContent = 'Error: ' + JSON.stringify(data);
     }
@@ -99,8 +127,7 @@ document.getElementById('submitAnswerBtn').addEventListener('click', async () =>
     const data = await res.json();
     if (res.ok) {
       currentQuestionId = data.next_question_id;
-      document.getElementById('answerResult').textContent =
-        'Evaluation: ' + JSON.stringify(data.evaluation) + '\nNext question: ' + data.next_question;
+      document.getElementById('answerResult').innerHTML = '<strong>Evaluation</strong>\n<pre>' + JSON.stringify(data.evaluation, null, 2) + '</pre>\n<strong>Next</strong>: ' + (data.next_question || '—');
       document.getElementById('answerInput').value = '';
     } else {
       document.getElementById('answerResult').textContent = 'Error: ' + JSON.stringify(data);
@@ -150,7 +177,8 @@ document.getElementById('startTechBtn').addEventListener('click', async () => {
     const data = await res.json();
     if (res.ok) {
       currentProblemId = data.problem_id;
-      document.getElementById('problemResult').textContent = 'Problem: ' + data.problem;
+      document.getElementById('problemResult').innerHTML = '<strong>Problem</strong>\n' + data.problem;
+      document.getElementById('submitSolutionBtn').disabled = false;
     } else {
       document.getElementById('problemResult').textContent = 'Error: ' + JSON.stringify(data);
     }
@@ -185,8 +213,8 @@ document.getElementById('submitSolutionBtn').addEventListener('click', async () 
       body: JSON.stringify({ candidate_id, problem_id: currentProblemId, solution }),
     });
     const data = await res.json();
-    document.getElementById('solutionResult').textContent = res.ok
-      ? 'Scores: ' + JSON.stringify(data.scores)
+    document.getElementById('solutionResult').innerHTML = res.ok
+      ? '<strong>Scores</strong>\n<pre>' + JSON.stringify(data.scores, null, 2) + '</pre>'
       : 'Error: ' + JSON.stringify(data);
     setOutput(data);
   } catch (e) {
@@ -206,8 +234,8 @@ document.getElementById('assessmentBtn').addEventListener('click', async () => {
   try {
     const res = await fetch(`/api/assessment/${candidate_id}`);
     const data = await res.json();
-    document.getElementById('assessmentResult').textContent = res.ok
-      ? JSON.stringify(data, null, 2)
+    document.getElementById('assessmentResult').innerHTML = res.ok
+      ? '<pre>' + JSON.stringify(data, null, 2) + '</pre>'
       : 'Error: ' + JSON.stringify(data);
     setOutput(data);
   } catch (e) {
@@ -231,13 +259,25 @@ document.getElementById('rankBtn').addEventListener('click', async () => {
       body: JSON.stringify({ job_description }),
     });
     const data = await res.json();
-    document.getElementById('rankResult').textContent = res.ok
-      ? JSON.stringify(data, null, 2)
-      : 'Error: ' + JSON.stringify(data);
+    if (res.ok) {
+      document.getElementById('rankResult').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+    } else {
+      document.getElementById('rankResult').textContent = 'Error: ' + JSON.stringify(data);
+    }
     setOutput(data);
   } catch (e) {
     document.getElementById('rankResult').textContent = 'Failed to rank candidates';
     setOutput(e.toString());
   }
 });
+
+// Enable controls if candidateId filled manually
+document.getElementById('candidateId').addEventListener('input', (e)=>{
+  const id = getCandidateId();
+  document.getElementById('candidateInfo').textContent = id ? `Candidate ID: ${id}` : 'No candidate';
+  setControlsEnabled(!!id);
+});
+
+// initial state
+setControlsEnabled(false);
 
