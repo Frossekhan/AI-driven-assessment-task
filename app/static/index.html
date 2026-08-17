@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>AI Resume Assessment — UI</title>
+    <style>
+      body{font-family:Arial,Helvetica,sans-serif;max-width:900px;margin:2rem auto;padding:1rem;color:#222}
+      h1{margin-bottom:.25rem}
+      h2{margin-bottom:.25rem;border-bottom:1px solid #ddd;padding-bottom:.25rem}
+      section{margin-bottom:1.75rem;padding:1rem;border:1px solid #e5e5e5;border-radius:6px;background:#fafafa}
+      input,textarea,button{padding:.5rem;margin:.25rem 0;font-size:1rem}
+      input[type="text"],input[type="number"],textarea{width:100%;box-sizing:border-box}
+      textarea{min-height:80px;resize:vertical}
+      button{cursor:pointer;background:#2563eb;color:#fff;border:none;border-radius:4px;padding:.5rem 1rem}
+      button:hover{background:#1d4ed8}
+      button:disabled{background:#999;cursor:not-allowed}
+      label{font-weight:bold;display:block;margin-top:.5rem}
+      .result{white-space:pre-wrap;background:#fff;padding:.75rem;border:1px solid #eee;margin-top:.5rem;border-radius:4px;min-height:1.5rem}
+      .hint{color:#666;font-size:.85rem;margin:.25rem 0}
+      #output{white-space:pre-wrap;background:#f7f7f7;padding:1rem;border:1px solid #eee;max-height:300px;overflow:auto}
+    </style>
+  </head>
+  <body>
+    <h1>AI Resume Assessment</h1>
+    <p>Simple UI to call the API — upload a resume, run the interview &amp; technical steps, view the final assessment, or rank candidates.</p>
+
+    <section>
+      <h2>Health</h2>
+      <button id="healthBtn">Check Health</button>
+      <div id="healthResult" class="result"></div>
+    </section>
+
+    <section>
+      <h2>Candidate</h2>
+      <p class="hint">This ID is used by the Interview, Technical and Assessment sections below. It is filled in automatically after you upload a resume, or you can type one in manually.</p>
+      <label for="candidateId">Candidate ID</label>
+      <input id="candidateId" type="number" placeholder="e.g. 1" />
+    </section>
+
+    <section>
+      <h2>1. Upload Resume (PDF)</h2>
+      <input id="fileInput" type="file" accept="application/pdf" />
+      <button id="uploadBtn">Upload</button>
+      <div id="uploadResult" class="result"></div>
+    </section>
+
+    <section>
+      <h2>2. Interview</h2>
+      <button id="startInterviewBtn">Start Interview</button>
+      <button id="historyBtn">View History</button>
+      <div id="questionResult" class="result"></div>
+      <label for="answerInput">Your Answer</label>
+      <textarea id="answerInput" placeholder="Type your answer to the current question..."></textarea>
+      <button id="submitAnswerBtn">Submit Answer</button>
+      <div id="answerResult" class="result"></div>
+    </section>
+
+    <section>
+      <h2>3. Technical Assessment</h2>
+      <button id="startTechBtn">Start Technical Problem</button>
+      <div id="problemResult" class="result"></div>
+      <label for="solutionInput">Your Solution</label>
+      <textarea id="solutionInput" placeholder="Type your solution..."></textarea>
+      <button id="submitSolutionBtn">Submit Solution</button>
+      <div id="solutionResult" class="result"></div>
+    </section>
+
+    <section>
+      <h2>4. Final Assessment</h2>
+      <button id="assessmentBtn">Get Final Assessment</button>
+      <div id="assessmentResult" class="result"></div>
+    </section>
+
+    <section>
+      <h2>5. Rank Candidates</h2>
+      <label for="jobDescInput">Job Description</label>
+      <textarea id="jobDescInput" placeholder="Paste a job description to rank candidates by resume similarity..."></textarea>
+      <button id="rankBtn">Rank Candidates</button>
+      <div id="rankResult" class="result"></div>
+    </section>
+
+    <section>
+      <h2>Raw Output</h2>
+      <div id="output"></div>
+    </section>
+
+    <script src="./main.js"></script>
+  </body>
+</html>
+
