@@ -8,3 +8,4 @@ class Project(Base):
     project_name = Column(String, nullable=True)
     description = Column(Text, nullable=True)
     technologies = Column(String, nullable=True)
+    outcome = Column(Text, nullable=True)

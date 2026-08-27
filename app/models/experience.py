@@ -10,3 +10,5 @@ class Experience(Base):
     description = Column(Text, nullable=True)
     start_date = Column(String, nullable=True)
     end_date = Column(String, nullable=True)
+    duration = Column(String, nullable=True)
+    experience_level = Column(String, nullable=True)

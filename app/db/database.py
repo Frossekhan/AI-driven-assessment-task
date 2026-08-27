@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 from app.core.config import settings
 import logging
@@ -17,3 +17,24 @@ except Exception as e:
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
+
+
+def ensure_additive_schema():
+	"""Create new tables and add only missing columns for older demo databases."""
+	from app.models import Candidate, Education, Experience, Project
+	Base.metadata.create_all(bind=engine)
+	inspector = inspect(engine)
+	columns = {
+		"candidates": {"location": "VARCHAR", "password_hash": "VARCHAR"},
+		"educations": {"specialization": "VARCHAR"},
+		"experiences": {"duration": "VARCHAR", "experience_level": "VARCHAR"},
+		"projects": {"outcome": "TEXT"},
+		"profile_completeness": {"contradictory_fields": "JSON", "insufficient_evidence": "JSON"},
+		"role_recommendations": {"seniority": "VARCHAR", "evidence": "JSON"},
+	}
+	with engine.begin() as connection:
+		for table, additions in columns.items():
+			existing = {column["name"] for column in inspector.get_columns(table)}
+			for name, data_type in additions.items():
+				if name not in existing:
+					connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {data_type}"))

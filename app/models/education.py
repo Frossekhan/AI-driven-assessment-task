@@ -8,5 +8,6 @@ class Education(Base):
     degree = Column(String, nullable=True)
     institution = Column(String, nullable=True)
     field = Column(String, nullable=True)
+    specialization = Column(String, nullable=True)
     start_year = Column(String, nullable=True)
     end_year = Column(String, nullable=True)

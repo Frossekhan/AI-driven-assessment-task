@@ -1,21 +1,15 @@
 """Startup runner: run DB create_all and ensure Qdrant collection. Intended for Docker entrypoint.
 """
-from app.db.database import Base, engine
+from app.core.config import settings
+from app.db.database import ensure_additive_schema
 
 if __name__ == '__main__':
-    print('Running startup: create DB tables')
-    # Prefer Alembic migrations if available
-    try:
-        import subprocess
-        print('Attempting to run Alembic migrations')
-        subprocess.check_call(["python", "-m", "alembic", "upgrade", "head"]) 
-    except Exception as e:
-        print('Alembic upgrade failed or not available, falling back to create_all:', e)
-        Base.metadata.create_all(bind=engine)
+    print('Running startup: create/update DB tables additively')
+    ensure_additive_schema()
     try:
         from app.rag.qdrant_client import QdrantService
         qs = QdrantService()
-        qs.create_collection(vector_size=384)
+        qs.create_collection(vector_size=settings.EMBEDDING_DIMENSION)
         print('Qdrant collection ensured')
     except Exception as e:
         print('Qdrant ensure failed:', e)

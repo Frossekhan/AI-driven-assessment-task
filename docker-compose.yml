@@ -1,4 +1,3 @@
-version: '3.8'
 services:
   postgres:
     image: postgres:15
@@ -24,6 +23,12 @@ services:
     depends_on:
       - postgres
       - qdrant
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/ai_resume
+      QDRANT_URL: http://qdrant:6333
+      VECTOR_STORE_PROVIDER: qdrant
+      EMBEDDING_PROVIDER: real
+      EMBEDDING_ALLOW_DOWNLOADS: "true"
     volumes:
       - ./:/usr/src/app
 volumes:
